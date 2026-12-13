@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Market — Админ-панель</title>
+    <!-- DİKKAT: index.html'deki tam Bootstrap CSS linkini buraya yapıştır -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- ÜST MENÜ (NAVBAR) -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">Smart Market</a>
+            <div class="d-flex align-items-center gap-3">
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-warning active">BYN</button>
+                    <button type="button" class="btn btn-outline-warning">USD</button>
+                    <button type="button" class="btn btn-outline-warning">RUB</button>
+                </div>
+                <a href="cart.html" class="btn btn-outline-light btn-sm">Корзина (2)</a>
+                <a href="profile.html" class="btn btn-outline-light btn-sm">Профиль</a>
+                <a href="admin.html" class="btn btn-info btn-sm fw-bold">Админ</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ADMİN PANELİ İÇERİĞİ -->
+    <div class="container">
+        <h3 class="mb-4">Панель администратора</h3>
+
+        <div class="row">
+            <!-- SOL KOLON: YENİ ÜRÜN EKLEME FORMU -->
+            <div class="col-md-5 mb-4">
+                <div class="card shadow-sm p-3">
+                    <h5 class="mb-3">Добавить новый товар</h5>
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Название товара</label>
+                            <input type="text" class="form-control" placeholder="Например: Apple iPhone 15 Pro">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Бренд</label>
+                            <select class="form-select">
+                                <option selected>Выберите бренд...</option>
+                                <option value="Apple">Apple</option>
+                                <option value="Samsung">Samsung</option>
+                                <option value="Xiaomi">Xiaomi</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Цена (BYN)</label>
+                            <input type="number" class="form-control" placeholder="3200">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ссылка на изображение (URL)</label>
+                            <input type="text" class="form-control" placeholder="https://...">
+                        </div>
+                        <button type="button" class="btn btn-primary w-100">Добавить товар</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- SAĞ KOLON: ANALİTİK VE GRAFİK ALANLARI -->
+            <div class="col-md-7 mb-4">
+                <div class="row g-3">
+                    <!-- Grafik 1: En Çok Satan Ürünler -->
+                    <div class="col-12">
+                        <div class="card shadow-sm p-3">
+                            <h5 class="mb-3">Топ продаваемых товаров</h5>
+                            <div class="bg-secondary bg-opacity-10 border rounded d-flex align-items-center justify-content-center text-muted" style="height: 180px;">
+                                Здесь будет график самых популярных товаров (Chart.js / Matplotlib)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grafik 2: Gelir Analizi -->
+                    <div class="col-12">
+                        <div class="card shadow-sm p-3">
+                            <h5 class="mb-3">Аналитика выручки (BYN)</h5>
+                            <div class="bg-secondary bg-opacity-10 border rounded d-flex align-items-center justify-content-center text-muted" style="height: 180px;">
+                                Здесь будет график доходов по дням / месяцам
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DİKKAT: index.html'deki tam Bootstrap JS linkini buraya yapıştır -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

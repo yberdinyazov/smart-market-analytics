@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Market — Корзина</title>
+    <!-- DİKKAT: Aşağıdaki href içindeki link kısaldıysa tam Bootstrap CSS linkini yapıştır -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- ÜST MENÜ (NAVBAR) -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">Smart Market</a>
+            <div class="d-flex align-items-center gap-3">
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-warning active">BYN</button>
+                    <button type="button" class="btn btn-outline-warning">USD</button>
+                    <button type="button" class="btn btn-outline-warning">RUB</button>
+                </div>
+                <a href="cart.html" class="btn btn-light btn-sm fw-bold">Корзина (2)</a>
+                <a href="profile.html" class="btn btn-outline-light btn-sm">Профиль</a>
+                <a href="admin.html" class="btn btn-outline-info btn-sm">Админ</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SEPET İÇERİĞİ -->
+    <div class="container">
+        <h3 class="mb-4">Корзина покупок</h3>
+        
+        <div class="row">
+            <!-- SOL TARAF: ÜRÜN TABLOSU -->
+            <div class="col-md-8 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Товар</th>
+                                    <th>Цена</th>
+                                    <th>Количество</th>
+                                    <th>Сумма</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold">Apple iPhone 15 128GB</td>
+                                    <td>2899 BYN</td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm" value="1" min="1" style="width: 70px;">
+                                    </td>
+                                    <td class="fw-bold">2899 BYN</td>
+                                    <td>
+                                        <button class="btn btn-outline-danger btn-sm">Удалить</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Xiaomi 14 256GB</td>
+                                    <td>2100 BYN</td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm" value="1" min="1" style="width: 70px;">
+                                    </td>
+                                    <td class="fw-bold">2100 BYN</td>
+                                    <td>
+                                        <button class="btn btn-outline-danger btn-sm">Удалить</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SAĞ TARAF: SİPARİŞ ÖZETİ VE ONAY -->
+            <div class="col-md-4">
+                <div class="card shadow-sm p-3">
+                    <h5 class="mb-3">Итого по заказу</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Товары (2 шт.):</span>
+                        <span>4999 BYN</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Доставка:</span>
+                        <span class="text-success">Бесплатно</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+                        <span>К оплате:</span>
+                        <span class="text-success">4999 BYN</span>
+                    </div>
+                    <button class="btn btn-success btn-lg w-100">Подтвердить заказ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DİKKAT: Aşağıdaki src içindeki link kısaldıysa tam Bootstrap JS linkini yapıştır -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
