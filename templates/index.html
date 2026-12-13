@@ -4,125 +4,114 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Market — Главная</title>
-    <!-- DİKKAT: Aşağıdaki href içindeki link kısaldıysa tam Bootstrap CSS linkini yapıştır -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://jsdelivr.net">
 </head>
 <body class="bg-light">
 
-    <!-- ÜST MENÜ (NAVBAR) -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="index.html">Smart Market</a>
-            <div class="d-flex align-items-center gap-3">
-                <!-- Para Birimi Butonları -->
-                <div class="btn-group btn-group-sm" role="group">
-                    <button type="button" class="btn btn-warning active">BYN</button>
-                    <button type="button" class="btn btn-outline-warning">USD</button>
-                    <button type="button" class="btn btn-outline-warning">RUB</button>
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+                <i class="bi bi-phone-fill text-warning"></i> Smart Market
+            </a>
+            
+            <!-- Canlı NBRB Kur Rozetleri -->
+            <div class="d-none d-lg-flex align-items-center gap-2">
+                <span class="badge bg-secondary fw-normal py-2 px-3">
+                    <i class="bi bi-bank text-warning me-1"></i> НБРБ Курс:
+                </span>
+                <span class="badge bg-dark border border-secondary text-light py-2 px-2">
+                    1 USD = <strong class="text-warning">{{ "%.4f"|format(rates['USD']) }}</strong> BYN
+                </span>
+                <span class="badge bg-dark border border-secondary text-light py-2 px-2">
+                    100 RUB = <strong class="text-warning">{{ "%.4f"|format(rates['RUB'] * 100) }}</strong> BYN
+                </span>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <div class="btn-group btn-group-sm me-2" role="group">
+                    <a href="/?currency=BYN" class="btn {% if currency == 'BYN' %}btn-warning fw-bold{% else %}btn-outline-warning{% endif %}">BYN</a>
+                    <a href="/?currency=USD" class="btn {% if currency == 'USD' %}btn-warning fw-bold{% else %}btn-outline-warning{% endif %}">USD</a>
+                    <a href="/?currency=RUB" class="btn {% if currency == 'RUB' %}btn-warning fw-bold{% else %}btn-outline-warning{% endif %}">RUB</a>
                 </div>
-                <!-- Sayfa Linkleri -->
-                <a href="cart.html" class="btn btn-outline-light btn-sm">Корзина (2)</a>
-                <a href="profile.html" class="btn btn-outline-light btn-sm">Профиль</a>
-                <a href="admin.html" class="btn btn-outline-info btn-sm">Админ</a>
+                <a href="/cart" class="btn btn-outline-light btn-sm"><i class="bi bi-cart3"></i> Корзина</a>
+                <a href="/profile" class="btn btn-outline-light btn-sm"><i class="bi bi-person"></i> Профиль</a>
+                <a href="/admin" class="btn btn-outline-info btn-sm"><i class="bi bi-graph-up"></i> Админ</a>
             </div>
         </div>
     </nav>
 
-    <!-- ANA İÇERİK (FİLTRELER + ÜRÜNLER) -->
     <div class="container">
         <div class="row">
             
-            <!-- SOL KOLON: FİLTRELER -->
             <div class="col-md-3 mb-4">
-                <div class="card p-3 shadow-sm">
-                    <h5 class="mb-3">Фильтры</h5>
+                <form method="GET" action="/" class="card border-0 p-3 shadow-sm">
+                    <input type="hidden" name="currency" value="{{ currency }}">
+                    <h5 class="mb-3 fw-bold"><i class="bi bi-funnel me-1"></i> Фильтры</h5>
                     
-                    <p class="fw-bold mb-1">Бренд</p>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="apple">
-                        <label class="form-check-label" for="apple">Apple</label>
+                    <p class="fw-semibold text-muted small text-uppercase mb-2">Бренд</p>
+                    {% for b in ['Apple', 'Samsung', 'Xiaomi', 'Honor', 'POCO', 'Realme'] %}
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="checkbox" name="brand" value="{{ b }}" id="{{ b }}"
+                               {% if b in selected_brands %}checked{% endif %}>
+                        <label class="form-check-label" for="{{ b }}">{{ b }}</label>
                     </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="samsung">
-                        <label class="form-check-label" for="samsung">Samsung</label>
-                    </div>
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="xiaomi">
-                        <label class="form-check-label" for="xiaomi">Xiaomi</label>
-                    </div>
+                    {% endfor %}
 
-                    <p class="fw-bold mb-1">Цена (BYN)</p>
+                    <p class="fw-semibold text-muted small text-uppercase mb-2 mt-3">Цена (BYN)</p>
                     <div class="input-group input-group-sm mb-3">
-                        <input type="number" class="form-control" placeholder="От">
-                        <input type="number" class="form-control" placeholder="До">
+                        <input type="number" name="min_price" value="{{ min_price }}" class="form-control" placeholder="От">
+                        <input type="number" name="max_price" value="{{ max_price }}" class="form-control" placeholder="До">
                     </div>
 
-                    <button class="btn btn-primary w-100">Применить</button>
-                </div>
+                    <button type="submit" class="btn btn-primary w-100 mb-2">Применить</button>
+                    <a href="/?currency={{ currency }}" class="btn btn-light border btn-sm w-100">Сбросить</a>
+                </form>
             </div>
 
-            <!-- SAĞ KOLON: ÜRÜN VİTRİNİ -->
             <div class="col-md-9">
+                <div class="d-flex justify-content-between align-items-center bg-white p-3 rounded shadow-sm mb-3">
+                    <span class="text-muted">Найдено смартфонов: <strong class="text-dark">{{ products|length }}</strong></span>
+                    <span class="badge bg-light text-dark border">Валюта: {{ currency }}</span>
+                </div>
+
                 <div class="row row-cols-1 row-cols-md-3 g-4">
-                    
-                    <!-- Ürün 1 -->
+                    {% for product in products %}
                     <div class="col">
-                        <div class="card h-100 shadow-sm">
-                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 180px;">
-                                Фото товара
+                        <div class="card h-100 border-0 shadow-sm">
+                            <!-- Gri kare yerine temiz marka, stok rozeti ve telefon ikonu -->
+                            <div class="bg-white border-bottom d-flex flex-column align-items-center justify-content-center py-4 position-relative">
+                                <span class="badge bg-dark position-absolute top-0 start-0 m-2">{{ product.brand }}</span>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle position-absolute top-0 end-0 m-2">
+                                    В наличии: {{ product.stock }}
+                                </span>
+                                <i class="bi bi-phone text-secondary" style="font-size: 3.5rem;"></i>
                             </div>
                             <div class="card-body d-flex flex-column">
-                                <h5 class="card-title">Apple iPhone 15 128GB</h5>
-                                <p class="card-text text-success fw-bold fs-5 mt-auto">2899 BYN</p>
-                                <div class="d-flex gap-2">
-                                    <button class="btn btn-primary btn-sm flex-grow-1">В корзину</button>
-                                    <button class="btn btn-outline-danger btn-sm">♥</button>
+                                <h6 class="card-title fw-bold mb-3">{{ product.name }}</h6>
+                                <div class="mt-auto">
+                                    <p class="card-text text-primary fw-bold fs-5 mb-2">
+                                        {{ product.display_price }} <small class="fs-6">{{ currency }}</small>
+                                    </p>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-primary btn-sm flex-grow-1">
+                                            <i class="bi bi-cart-plus me-1"></i> В корзину
+                                        </button>
+                                        <button class="btn btn-outline-danger btn-sm" title="В избранное">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    <!-- Ürün 2 -->
-                    <div class="col">
-                        <div class="card h-100 shadow-sm">
-                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 180px;">
-                                Фото товара
-                            </div>
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-title">Samsung Galaxy S24</h5>
-                                <p class="card-text text-success fw-bold fs-5 mt-auto">2550 BYN</p>
-                                <div class="d-flex gap-2">
-                                    <button class="btn btn-primary btn-sm flex-grow-1">В корзину</button>
-                                    <button class="btn btn-outline-danger btn-sm">♥</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Ürün 3 -->
-                    <div class="col">
-                        <div class="card h-100 shadow-sm">
-                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 180px;">
-                                Фото товара
-                            </div>
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-title">Xiaomi 14 256GB</h5>
-                                <p class="card-text text-success fw-bold fs-5 mt-auto">2100 BYN</p>
-                                <div class="d-flex gap-2">
-                                    <button class="btn btn-primary btn-sm flex-grow-1">В корзину</button>
-                                    <button class="btn btn-outline-danger btn-sm">♥</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
+                    {% endfor %}
                 </div>
             </div>
 
         </div>
     </div>
 
-    <!-- DİKKAT: Aşağıdaki src içindeki link kısaldıysa tam Bootstrap JS linkini yapıştır -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
