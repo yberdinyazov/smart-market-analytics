@@ -2,6 +2,9 @@ import requests
 from bs4 import BeautifulSoup
 import time
 import random
+import json
+
+phones=[]
 
 for page in range(1,6):
     if page==1:
@@ -25,7 +28,16 @@ for page in range(1,6):
         veri_cek=item.find(attrs={"data-testid":"card-info"}).text.strip()
         fiyat=item.find(attrs={"itemprop": "price"}) 
         if fiyat:
-            fiyat["content"]
-        print(veri_cek, fiyat["content"])
-        
+            price = fiyat["content"]
+        else:
+            price = None
+            
+        print(veri_cek, price)
+        phones.append({
+            "model": veri_cek,
+            "price": price
+        })
+
+with open("products.json", "w", encoding="utf-8") as file:
+    json.dump(phones, file, ensure_ascii=False, indent=4)
 
