@@ -14,6 +14,11 @@ def get_cart_count():
     return sum(session.get("cart", {}).values())
 
 
+def get_favorites():
+    """Favori ürün id'leri (session, tarayıcı çerezinde saklanır)."""
+    return session.get("favorites", [])
+
+
 def page_numbers(current, total):
     """Sayfalama çubuğu için: 1 … 4 5 6 … 25"""
     if total <= 7:
@@ -77,6 +82,7 @@ def index():
         range_start=start,
         range_end=end,
         cart_count=get_cart_count(),
+        favorites=get_favorites(),
         categories=categories,
         brands=brands,
         selected_category=selected_category
@@ -165,9 +171,52 @@ def cart_update():
     return redirect(url_for("cart"))
 
 
+@app.route("/favorite/toggle", methods=["POST"])
+def favorite_toggle():
+    product_id = request.form.get("product_id", type=int)
+    if product_id:
+        favs = session.get("favorites", [])
+        if product_id in favs:
+            favs.remove(product_id)
+        else:
+            favs.append(product_id)
+        session["favorites"] = favs
+
+    # Aynı sayfaya dön (sadece kendi sitemizin linklerine izin ver)
+    next_url = request.form.get("next", "")
+    if next_url.startswith("/") and not next_url.startswith("//"):
+        return redirect(next_url)
+    return redirect(url_for("index"))
+
+
 @app.route("/profile")
 def profile():
-    return render_template("profile.html", cart_count=get_cart_count())
+    selected_currency = request.args.get("currency", "BYN")
+    fav_ids = get_favorites()
+    fav_items = []
+
+    if fav_ids:
+        db = MySQLDatabase()
+        db.connection()
+        rates = db.sync_nbrb_rates()
+        urunler = db.get_products_by_ids(fav_ids)
+        db.close()
+
+        rate = rates.get(selected_currency, 1.0)
+        for u in urunler:
+            converted = float(u["price_byn"]) / rate
+            fav_items.append({
+                "product": u,
+                "display_price": f"{converted:,.2f}".replace(",", " "),
+            })
+        fav_items.sort(key=lambda i: i["product"]["name"])
+
+    return render_template(
+        "profile.html",
+        cart_count=get_cart_count(),
+        favorites=fav_items,
+        currency=selected_currency
+    )
 
 
 @app.route("/admin")
