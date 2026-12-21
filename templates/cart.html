@@ -4,24 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Market — Корзина</title>
-    <!-- DİKKAT: Aşağıdaki href içindeki link kısaldıysa tam Bootstrap CSS linkini yapıştır -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
 
     <!-- ÜST MENÜ (NAVBAR) -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="index.html">Smart Market</a>
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+                <i class="bi bi-lightning-charge-fill text-warning"></i> Smart Market
+            </a>
             <div class="d-flex align-items-center gap-3">
                 <div class="btn-group btn-group-sm" role="group">
-                    <button type="button" class="btn btn-warning active">BYN</button>
-                    <button type="button" class="btn btn-outline-warning">USD</button>
-                    <button type="button" class="btn btn-outline-warning">RUB</button>
+                    <a href="/cart?currency=BYN" class="btn {% if request.args.get('currency', 'BYN') == 'BYN' %}btn-warning fw-bold{% else %}btn-outline-warning{% endif %}">BYN</a>
+                    <a href="/cart?currency=USD" class="btn {% if request.args.get('currency') == 'USD' %}btn-warning fw-bold{% else %}btn-outline-warning{% endif %}">USD</a>
+                    <a href="/cart?currency=RUB" class="btn {% if request.args.get('currency') == 'RUB' %}btn-warning fw-bold{% else %}btn-outline-warning{% endif %}">RUB</a>
                 </div>
-                <a href="cart.html" class="btn btn-light btn-sm fw-bold">Корзина (2)</a>
-                <a href="profile.html" class="btn btn-outline-light btn-sm">Профиль</a>
-                <a href="admin.html" class="btn btn-outline-info btn-sm">Админ</a>
+                <a href="/cart" class="btn btn-light btn-sm fw-bold"><i class="bi bi-cart3 me-1"></i> Корзина{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+                <a href="/profile" class="btn btn-outline-light btn-sm"><i class="bi bi-person me-1"></i> Профиль</a>
+                <a href="/admin" class="btn btn-outline-info btn-sm"><i class="bi bi-graph-up me-1"></i> Админ</a>
             </div>
         </div>
     </nav>
@@ -29,7 +31,8 @@
     <!-- SEPET İÇERİĞİ -->
     <div class="container">
         <h3 class="mb-4">Корзина покупок</h3>
-        
+
+        {% if cart_items %}
         <div class="row">
             <!-- SOL TARAF: ÜRÜN TABLOSU -->
             <div class="col-md-8 mb-4">
@@ -46,28 +49,31 @@
                                 </tr>
                             </thead>
                             <tbody>
+                                {% for item in cart_items %}
                                 <tr>
-                                    <td class="fw-bold">Apple iPhone 15 128GB</td>
-                                    <td>2899 BYN</td>
+                                    <td class="fw-bold">{{ item.product.name }}</td>
+                                    <td>{{ item.display_price }} {{ currency }}</td>
                                     <td>
-                                        <input type="number" class="form-control form-control-sm" value="1" min="1" style="width: 70px;">
+                                        <!-- Miktar değişince otomatik güncellenir (0 = sil) -->
+                                        <form method="POST" action="/cart/update">
+                                            <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                                            <input type="number" name="quantity" value="{{ item.qty }}" min="0" max="99"
+                                                   class="form-control form-control-sm" style="width: 70px;"
+                                                   onchange="this.form.submit()">
+                                        </form>
                                     </td>
-                                    <td class="fw-bold">2899 BYN</td>
+                                    <td class="fw-bold">{{ item.line_total }} {{ currency }}</td>
                                     <td>
-                                        <button class="btn btn-outline-danger btn-sm">Удалить</button>
+                                        <!-- Çalışan sil butonu -->
+                                        <form method="POST" action="/cart/remove">
+                                            <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                <i class="bi bi-trash me-1"></i>Удалить
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
-                                <tr>
-                                    <td class="fw-bold">Xiaomi 14 256GB</td>
-                                    <td>2100 BYN</td>
-                                    <td>
-                                        <input type="number" class="form-control form-control-sm" value="1" min="1" style="width: 70px;">
-                                    </td>
-                                    <td class="fw-bold">2100 BYN</td>
-                                    <td>
-                                        <button class="btn btn-outline-danger btn-sm">Удалить</button>
-                                    </td>
-                                </tr>
+                                {% endfor %}
                             </tbody>
                         </table>
                     </div>
@@ -79,8 +85,8 @@
                 <div class="card shadow-sm p-3">
                     <h5 class="mb-3">Итого по заказу</h5>
                     <div class="d-flex justify-content-between mb-2">
-                        <span>Товары (2 шт.):</span>
-                        <span>4999 BYN</span>
+                        <span>Товары ({{ cart_count }} шт.):</span>
+                        <span>{{ display_subtotal }} {{ currency }}</span>
                     </div>
                     <div class="d-flex justify-content-between mb-3">
                         <span>Доставка:</span>
@@ -89,15 +95,21 @@
                     <hr>
                     <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
                         <span>К оплате:</span>
-                        <span class="text-success">4999 BYN</span>
+                        <span class="text-success">{{ display_subtotal }} {{ currency }}</span>
                     </div>
                     <button class="btn btn-success btn-lg w-100">Подтвердить заказ</button>
                 </div>
             </div>
         </div>
+        {% else %}
+        <!-- SEPET BOŞ DURUMU -->
+        <div class="alert alert-info d-flex align-items-center justify-content-between">
+            <span><i class="bi bi-cart-x me-2"></i>Корзина пуста — добавьте товары из каталога.</span>
+            <a href="/" class="btn btn-primary btn-sm">Перейти к товарам</a>
+        </div>
+        {% endif %}
     </div>
 
-    <!-- DİKKAT: Aşağıdaki src içindeki link kısaldıysa tam Bootstrap JS linkini yapıştır -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d51b9b6efd1e85',t:'MTc5NzgzNzQ1NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d51b9b6efd1e85',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

@@ -97,7 +97,7 @@ class MySQLDatabase:
         self.__connection.commit()
         print("All 6 tables created successfully!")
 
-    def load_products_from_json(self, json_file="products.json"):
+    def load_products_from_json(self, json_file="laptops.json"):
         self.__cursor.execute("SELECT COUNT(*) FROM products")
         count = self.__cursor.fetchone()[0]
         if count > 0:
@@ -202,6 +202,145 @@ class MySQLDatabase:
         products = dict_cursor.fetchall()
         dict_cursor.close()
         return products
+
+    # --- Yeni metodlar: sayfalama ve sepet için (mevcut metodlara dokunulmadı) ---
+
+    def count_filtered_products(self, brands=None, min_price=None, max_price=None, category=None):
+        dict_cursor = self.__connection.cursor(dictionary=True)
+        query = "SELECT COUNT(*) AS total FROM products WHERE 1=1"
+        params = []
+
+        if category:
+            query += " AND category = %s"
+            params.append(category)
+
+        if brands:
+            placeholders = ", ".join(["%s"] * len(brands))
+            query += f" AND brand IN ({placeholders})"
+            params.extend(brands)
+
+        if min_price:
+            query += " AND price_byn >= %s"
+            params.append(float(min_price))
+
+        if max_price:
+            query += " AND price_byn <= %s"
+            params.append(float(max_price))
+
+        dict_cursor.execute(query, params)
+        row = dict_cursor.fetchone()
+        dict_cursor.close()
+        return row["total"] if row else 0
+
+    def get_products_page(self, brands=None, min_price=None, max_price=None, page=1, per_page=12, category=None):
+        dict_cursor = self.__connection.cursor(dictionary=True)
+        query = "SELECT * FROM products WHERE 1=1"
+        params = []
+
+        if category:
+            query += " AND category = %s"
+            params.append(category)
+
+        if brands:
+            placeholders = ", ".join(["%s"] * len(brands))
+            query += f" AND brand IN ({placeholders})"
+            params.extend(brands)
+
+        if min_price:
+            query += " AND price_byn >= %s"
+            params.append(float(min_price))
+
+        if max_price:
+            query += " AND price_byn <= %s"
+            params.append(float(max_price))
+
+        offset = (page - 1) * per_page
+        query += " LIMIT %s OFFSET %s"
+        params.extend([per_page, offset])
+
+        dict_cursor.execute(query, params)
+        products = dict_cursor.fetchall()
+        dict_cursor.close()
+        return products
+
+    def get_products_by_ids(self, ids):
+        if not ids:
+            return []
+        dict_cursor = self.__connection.cursor(dictionary=True)
+        placeholders = ", ".join(["%s"] * len(ids))
+        dict_cursor.execute(f"SELECT * FROM products WHERE id IN ({placeholders})", list(ids))
+        products = dict_cursor.fetchall()
+        dict_cursor.close()
+        return products
+
+    def get_categories(self):
+        """Veritabanındaki farklı kategorileri listeler (ör. Смартфоны, Ноутбуки)."""
+        dict_cursor = self.__connection.cursor(dictionary=True)
+        dict_cursor.execute(
+            "SELECT DISTINCT category FROM products "
+            "WHERE category IS NOT NULL AND category != '' ORDER BY category"
+        )
+        rows = dict_cursor.fetchall()
+        dict_cursor.close()
+        return [r["category"] for r in rows]
+
+    def get_brands(self, category=None):
+        """Farklı markaları listeler; kategori verilirse sadece o kategoridekiler."""
+        dict_cursor = self.__connection.cursor(dictionary=True)
+        query = "SELECT DISTINCT brand FROM products WHERE brand IS NOT NULL AND brand != ''"
+        params = []
+        if category:
+            query += " AND category = %s"
+            params.append(category)
+        query += " ORDER BY brand"
+        dict_cursor.execute(query, params)
+        rows = dict_cursor.fetchall()
+        dict_cursor.close()
+        return [r["brand"] for r in rows]
+
+    def load_products_from_json_with_category(self, json_file, category):
+        """Kategori belirterek JSON yükler (ör. load_products_from_json('laptops.json', 'Ноутбуки')).
+        Mevcut load_products_from_json metoduna dokunulmadı."""
+        self.__cursor.execute("SELECT COUNT(*) FROM products WHERE category = %s", (category,))
+        count = self.__cursor.fetchone()[0]
+        if count > 0:
+            print(f"Category '{category}' already has {count} items. Skipping insert.")
+            return
+
+        with open(json_file, "r", encoding="utf-8") as file:
+            data = json.load(file)
+
+        brands = [
+            "Apple", "Samsung", "Xiaomi", "POCO", "Honor", "Huawei", "Realme", "Tecno",
+            "Infinix", "OnePlus", "Google", "Motorola", "Nokia", "Vivo", "Oppo",
+            "HP", "Lenovo", "ASUS", "Acer", "Dell", "MSI", "Microsoft", "Razer",
+            "Gigabyte", "Lenovo", "Huawei", "JBL", "Sony", "Xiaomi",
+        ]
+        products_to_insert = []
+
+        for item in data:
+            if "model" not in item or "price" not in item:
+                continue
+
+            name = item["model"].strip()
+            try:
+                price_byn = float(str(item["price"]).replace(" ", "").replace(",", "."))
+            except ValueError:
+                continue
+
+            detected_brand = "Other"
+            for b in brands:
+                if b.lower() in name.lower():
+                    detected_brand = b
+                    break
+
+            products_to_insert.append((name, detected_brand, price_byn, category))
+
+        if products_to_insert:
+            insert_query = "INSERT INTO products (name, brand, price_byn, category) VALUES (%s, %s, %s, %s)"
+            self.__cursor.executemany(insert_query, products_to_insert)
+            self.__connection.commit()
+            print(f"{len(products_to_insert)} products inserted into category '{category}' successfully!")
 
     def close(self):
         if self.__cursor:

@@ -8,7 +8,7 @@ phones=[]
 
 for page in range(1,6):
     if page==1:
-        url="https://www.21vek.by/mobile/"
+        url="https://www.21vek.by/notebooks/"
     else:
         url=f"https://www.21vek.by/mobile/page:{page}/"
 
@@ -38,6 +38,6 @@ for page in range(1,6):
             "price": price
         })
 
-with open("products.json", "w", encoding="utf-8") as file:
+with open("notebooks.json", "w", encoding="utf-8") as file:
     json.dump(phones, file, ensure_ascii=False, indent=4)
 
